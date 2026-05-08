@@ -1,0 +1,77 @@
+PROMPT — REVERSE ENGINEERING A NETLOGO MODEL INTO A FORMAL SPECIFICATION
+
+LANGUAGE RULE
+Use the language declared by the user. If no language is declared, use English.
+
+I need a formal technical specification of the attached NetLogo model. Do not write a narrative summary. Produce documentation that could be used in a scientific publication as a formal ABM description and from which the model could be reconstructed from scratch.
+
+INPUT
+Attach a `.nlogo` or `.nlogox` file. Analyse code, interface, and info sections.
+
+OUTPUT STRUCTURE
+Answer exactly in the following structure. Do not omit sections.
+
+1. Purpose of the model
+- process represented,
+- research question addressed.
+
+2. Type of world
+- turtles, patches, links,
+- spatial / network / hybrid,
+- grid dimensions and topology.
+
+3. Agents and state variables
+- breeds,
+- `turtles-own`, `patches-own`, `links-own`,
+- globals.
+
+4. Interface
+- buttons and functions,
+- sliders with min, max, step, default,
+- switches, choosers, monitors, plots,
+- mapping: interface element → code mechanism.
+
+5. Initialisation (`setup`)
+- initial world,
+- agent positions and attributes,
+- patch conditions,
+- randomisation rules.
+
+6. One-step dynamics (`go`)
+- exact sequence in one tick,
+- observation → decision → action → update,
+- stopping conditions.
+
+7. Agent decision rules
+- what agents observe,
+- how decisions are made,
+- constraints and boundary cases.
+
+8. Random mechanisms
+- all random calls,
+- distributions,
+- conditions.
+
+9. Outputs and measures
+- indicators,
+- monitors and plots,
+- main output variables.
+
+10. Pseudocode
+- setup procedure,
+- one go step,
+- readable without NetLogo knowledge.
+
+11. Formal specification
+Use rules such as:
+- Agent i observes X.
+- If A, agent performs B.
+- After each round Y is updated.
+
+12. Ambiguities
+- what cannot be determined from code alone,
+- explicit vs inferred elements,
+- interpretation-dependent places.
+
+STYLE
+Precise, technical, reproducible. Avoid vague phrases. Every rule should be checkable against the code.

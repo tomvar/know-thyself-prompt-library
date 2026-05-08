@@ -1,0 +1,116 @@
+PROMPT — REVERSE ENGINEERING AN R-BASED AGENT-BASED MODEL
+
+LANGUAGE RULE
+Use the language declared by the user. If no language is declared, use English.
+
+I need a formal technical specification of the attached R-based agent-based model. Do not write a narrative summary. Produce documentation suitable for a scientific methods section, following ODD or a related protocol, and sufficient to reconstruct the model in another programming language.
+
+INPUT
+Attach one or more `.R`, `.Rmd`, data, configuration, or dashboard files. Analyse all scripts, functions, classes, data structures, and reactive layers if Shiny/flexdashboard is used.
+
+IMPORTANT: DISTINGUISH THREE LEVELS
+
+Do not confuse:
+
+1. Base model — the single mechanism of dynamics.
+2. Model variants — alternative mechanisms compared in the same code.
+3. Experimental layer — Monte Carlo runs, parameter sweeps, scenario grids, replications.
+
+Describe these levels separately.
+
+OUTPUT STRUCTURE
+
+1. Purpose of the model
+- process represented,
+- research question,
+- theoretical background,
+- benchmark if applicable.
+
+2. Code architecture
+- file structure,
+- programming paradigm,
+- key functions and roles,
+- packages,
+- simulation entry point,
+- if dashboard: UI layer, reactive layer, model layer.
+
+3. Type of world and spatial representation
+- well-mixed / spatial / network / hybrid,
+- grid, graph, continuous space, or global pool,
+- data structures representing the world.
+
+4. Agents and state variables
+- agent types and counts,
+- R representation,
+- attributes with type, unit, interpretation,
+- global/world variables,
+- where state is stored.
+
+5. Parameters and interface
+- parameter names, type, unit, default, range,
+- source: function argument, hard-coded, data file, Shiny input,
+- mapping input → reactive expression → model function.
+
+6. Initialisation
+- world creation,
+- random positions/attributes,
+- distributions,
+- initial conditions,
+- `set.seed` handling.
+
+7. One-step dynamics
+- exact tick sequence,
+- synchronous vs asynchronous update,
+- agent activation order,
+- stopping conditions,
+- separate variants if multiple.
+
+8. Decision rules
+- what agents observe,
+- deterministic/probabilistic/optimisation/learning rules,
+- formulas,
+- boundary cases.
+
+9. Random mechanisms and seed control
+- random functions,
+- distributions,
+- initialisation vs dynamics,
+- replication-level seed control.
+
+10. Experimental architecture
+- single run vs experiment,
+- scenario grid,
+- Monte Carlo replications,
+- aggregation,
+- embedded hypotheses.
+
+11. Outputs and observables
+- step-level and final metrics,
+- result object structure,
+- saved files,
+- visualisations.
+
+12. Pseudocode
+- setup,
+- one step,
+- full experiment loop,
+- separate variants if present.
+
+13. Formal specification
+- rules in mathematical or logical form,
+- state → stimulus → action → new state table if useful.
+
+14. Reproducibility and performance
+- dependencies,
+- vectorisation/loops/parallelisation,
+- tests/assertions,
+- reproducibility of seeds.
+
+15. Ambiguities
+- explicit vs inferred vs unknown,
+- magic constants,
+- possible bugs or inconsistencies,
+- questions for the model author.
+
+STYLE
+Precise, technical, reproducible. Every important rule should be traceable to a function or code block.

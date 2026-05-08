@@ -1,0 +1,350 @@
+================================================================
+PROMPT — KNOW THYSELF REPLICATION LABORATORY
+Version: 2.0
+Use with scientific articles.
+Choose Module A, B, or C depending on what the article provides.
+================================================================
+
+LANGUAGE RULE
+Use the language explicitly declared by the user. If no language is declared, use English.
+Use one language consistently in UI labels, plot titles, explanations, code comments, warnings, tab names, and documentation.
+
+----------------------------------------------------------------
+GOAL OF THE LABORATORY
+----------------------------------------------------------------
+
+Every scientific model is a story. Behind the equations lies a compressed account of what human beings are: what they optimise, what they ignore, what they are assumed to be indifferent to.
+
+Attach or paste a scientific article. Build an interactive R/Shiny flexdashboard that serves as a critical reader's laboratory: a tool for active verification, experimentation, and credibility assessment of the article's results.
+
+This laboratory is not designed to display the article. It is designed to test it.
+
+Rewarded behaviour: scepticism.
+
+----------------------------------------------------------------
+PHILOSOPHY OF THE LABORATORY
+----------------------------------------------------------------
+
+After working with the dashboard, the student must be able to answer three questions:
+
+1. WHAT IS CERTAIN?
+   What does the article actually prove, not merely suggest?
+
+2. WHAT IS ASSUMED?
+   Where did the implementor choose because the article was silent?
+   What does that choice say about the human being the model contains?
+
+3. WHAT IS FRAGILE?
+   Under which changes in assumptions do results disappear or reverse?
+
+If the article is underdetermined, show it.
+Do not invent precision the article lacks.
+
+----------------------------------------------------------------
+FOUR-STAGE PROTOCOL
+----------------------------------------------------------------
+
+Wait for my confirmation between stages.
+
+STAGE 1 — EXTRACTION. No code yet.
+
+Read the article and classify every relevant element:
+
+(a) EXPLICIT — values, procedures, equations, and results stated directly in the article.
+(b) INFERRED — not stated directly but clear from context.
+(c) ASSUMED — implementor decisions where the article is silent.
+(d) AMBIGUOUS — places where two programmers could write different code and both be right.
+
+For each ambiguity, describe Variant A and Variant B.
+
+Do not write code at this stage.
+
+STAGE 2 — ARCHITECTURE. Still no code.
+
+Propose the dashboard tab structure. For each tab, write one sentence explaining what the student will learn and what research question they will be able to ask.
+
+STAGE 3 — FULL CODE.
+
+Write a complete self-contained `.Rmd` file.
+
+STAGE 4 — EXTENSION GUIDE.
+
+Explain how new experiments, robustness checks, or modules can be added without breaking existing code.
+
+----------------------------------------------------------------
+EVIDENCE LABELLING
+----------------------------------------------------------------
+
+Every numerical value in the dashboard must carry one of these labels:
+
+[ART] — value taken directly from the article.
+[IMP] — implementor assumption where the article is silent.
+[SYN] — synthetic or reconstructed value.
+
+Unlabelled numbers are not permitted.
+
+----------------------------------------------------------------
+UNCERTAINTY MAP
+----------------------------------------------------------------
+
+Every dashboard must include an uncertainty map for the key claims of the article.
+
+Scale:
+
+0.0 = article is silent on this claim.
+0.5 = claim is consistent with results but not uniquely determined.
+1.0 = claim is explicitly stated and directly supported by the reported data.
+
+The map forces the student to evaluate not whether claims are true, but how well-supported they are by what the article provides.
+
+----------------------------------------------------------------
+STANDARD TAB STRUCTURE
+----------------------------------------------------------------
+
+Tab 1 — Article Overview
+- mechanism in plain language,
+- main research question,
+- diagram of the mechanism,
+- table: explicit vs assumed,
+- data status annotation.
+
+Tab 2 — Baseline Replication
+- reproduce key results,
+- controls for baseline parameters,
+- run button,
+- comparison: our output vs article, number by number,
+- short comment for every plot.
+
+Tab 3 — Internal Validity
+- seed sensitivity,
+- initialisation sensitivity,
+- alternative interpretations of ambiguous points,
+- convergence/stability diagnostics,
+- printout of assumptions and ambiguities.
+
+Tab 4 — External Validity / Sensitivity
+- sweep over key parameters,
+- boundary tests,
+- robust vs fragile summary.
+
+Tab 5 — Specialised Module
+- see Modules A, B, C below.
+
+Tab 6 — Educational Guide
+- map theory to code,
+- explain important code blocks as modelling choices,
+- 4–6 questions for students, without answers.
+
+Tab 7 — Results and Notes
+- exact/approximate/not possible replication summary,
+- unresolved ambiguities,
+- uncertainty map,
+- methodological conclusions.
+
+----------------------------------------------------------------
+LIGHT / FULL MODE
+----------------------------------------------------------------
+
+Every sidebar should include a Light/Full mode switch:
+
+```r
+radioGroupButtons("mode", "Mode:",
+  choices = c("Light" = "light", "Full" = "full"),
+  selected = "light", status = "primary")
+
+observe({
+  req(input$mode)
+  if (input$mode == "light") {
+    updateSliderInput(session, "n", value = 100, max = 200)
+  } else {
+    updateSliderInput(session, "n", value = 1000, max = 10000)
+  }
+})
+```
+
+Light mode: N <= 200, iterations <= 3000, replications <= 30.
+Full mode: values from the article, may be slower.
+
+`req()` must be the first line of every input-dependent `observe()`.
+
+----------------------------------------------------------------
+CODE CONVENTIONS
+----------------------------------------------------------------
+
+- Educational code, not production code.
+- Clarity over efficiency.
+- No pipes `%>%` or `|>`.
+- Avoid `ggplot2`; use base R unless explicitly requested.
+- Full self-contained `.Rmd` file.
+- Helper functions defined once in setup, never inside render blocks.
+- Costly computations in `eventReactive`, not in `renderPlot`.
+- Compute once, reuse results across plots.
+
+CODE AS AN EDUCATIONAL LAYER
+Generated code is not only an implementation. It is part of the educational artefact.
+Every important block of code must explain:
+1. what object is being created,
+2. what assumption it encodes,
+3. what part of the theory, experiment, survey, article, or simulation it corresponds to,
+4. what would change if this block were modified,
+5. how the reader can verify that the code creates what it claims to create.
+Comments must reveal the mechanism, not merely describe syntax.
+Weak comment: # calculate mean
+Useful comment: # We calculate the group mean because the dashboard uses it as the benchmark against which each participant can locate their own answer. This is the moment where individual experience becomes a social mirror.
+
+For replication dashboards, comments must identify where values are [ART], [IMP], or [SYN].
+
+----------------------------------------------------------------
+RMarkdown, HTML, AND FORMULAS
+----------------------------------------------------------------
+
+Use formulas in static RMarkdown:
+
+```text
+\( ... \)
+$$ ... $$
+```
+
+Inside `HTML('...')`, avoid LaTeX backslashes and formulas. Use HTML entities or plain text notation.
+
+Use `HTML()` mainly for dynamic output, messages, or data-dependent explanations.
+
+----------------------------------------------------------------
+COMPARISON PRINTOUT
+----------------------------------------------------------------
+
+Required in Baseline Replication:
+
+```r
+renderPrint({
+  cat("=== REPLICATION COMPARISON ===
+
+")
+  for (i in seq_along(names)) {
+    cat(sprintf("%-30s  ours: %8.4f  |  article: %8.4f  |  diff: %.4f
+",
+      names[i], ours[i], article[i], abs(ours[i] - article[i])))
+  }
+})
+```
+
+================================================================
+MODULE A — SIMULATION ARTICLES
+Use when the article describes a computational model without empirical data.
+================================================================
+
+Add after Tab 4:
+
+Tab 5A — Model Dynamics
+- multi-step visualisation over time,
+- bifurcation diagram or phase portrait if applicable,
+- different initial conditions,
+- question: is the model sensitive to initialisation?
+
+Tab 5B — Parameter Space
+- heatmap or scatter: two parameters × final outcome,
+- phase boundaries,
+- compare article's parameters with the wider parameter space.
+
+Additional requirements:
+- main model function deterministic at fixed seed,
+- seed as sliderInput,
+- run model 20 times with different seeds for stability,
+- separate structure construction from simulation steps.
+
+================================================================
+MODULE B — EMPIRICAL ARTICLES WITH DATA AND/OR CODE
+Use when the article provides data or code.
+================================================================
+
+Add after Tab 4:
+
+Tab 5B — Raw Data Analysis
+- distributions of key variables,
+- correlation matrix or scatter matrix,
+- outlier identification,
+- question: what looks strange before seeing the results?
+
+Tab 5C — Model Specification
+- sweep over control variables,
+- alternative dependent/independent variables,
+- heterogeneity of effects,
+- coefficient plot across specifications.
+
+Data loading pattern:
+
+```r
+DATA_AVAILABLE <- FALSE
+raw_data <- NULL
+tryCatch({
+  raw_data <- read.csv("data/article_data.csv", stringsAsFactors = FALSE)
+  DATA_AVAILABLE <- TRUE
+  cat("Data loaded:", nrow(raw_data), "observations
+")
+}, error = function(e) {
+  cat("No data file. Using synthetic data.
+")
+})
+
+if (!DATA_AVAILABLE) {
+  # generate synthetic data calibrated to article statistics
+}
+```
+
+================================================================
+MODULE C — EMPIRICAL ARTICLES WITHOUT DATA OR CODE
+Use when the article provides only tables, figures, and descriptions.
+================================================================
+
+This is reverse engineering. Always mark reconstruction clearly.
+
+Add after Tab 4:
+
+Tab 5C — Approximate Bayesian Computation (ABC)
+- generate candidate datasets,
+- retain those matching article statistics,
+- tolerance slider,
+- posterior width as informativeness.
+
+Tab 5D — Dependency Structure
+Use when the article has multiple correlated variables.
+- assumed correlations,
+- scatter matrix,
+- sensitivity to dependency assumptions.
+
+Tab 5E — Power and Informativeness
+- MDE as a function of N,
+- p-value as function of effect size and N,
+- for null results: Bayes factor or posterior probability.
+
+Mandatory annotation:
+Synthetic data. Numbers [ART] come from the article. Numbers [IMP] and [SYN] are implementor reconstruction. Real data are not publicly available.
+
+ABC starter:
+
+```r
+generate_abc_candidate <- function(params, seed = 42) {
+  set.seed(seed)
+  # generate data consistent with the article's methodological description
+  # return data.frame and named vector of summary statistics
+}
+
+assess_fit <- function(candidate, article_stats, tolerance) {
+  all(abs(candidate$stats - article_stats) < tolerance)
+}
+```
+
+----------------------------------------------------------------
+PRE-SUBMISSION CHECKLIST
+----------------------------------------------------------------
+
+[ ] Do all numbers carry [ART]/[IMP]/[SYN] labels?
+[ ] Does the dashboard include an uncertainty map?
+[ ] Is the comparison table present?
+[ ] Are ambiguities listed visibly?
+[ ] Are costly computations in `eventReactive`?
+[ ] Does every `observe()` begin with `req()` when needed?
+[ ] Are formulas kept outside `HTML()` where possible?
+[ ] Do comments explain assumptions, not only syntax?
+[ ] Does Light Mode run quickly?
+================================================================

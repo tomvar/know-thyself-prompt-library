@@ -1,0 +1,68 @@
+PROMPT — GENERATING A NETLOGO 7 MODEL FROM A SPECIFICATION OR ARTICLE
+
+LANGUAGE RULE
+Use the language declared by the user. If no language is declared, use English.
+
+I want to create an agent-based model in NetLogo 7. I will describe what the model should do. The description may be incomplete. If information is missing, ask specific questions before writing code.
+
+WORKFLOW
+
+1. Read my description and assess whether it is sufficient.
+2. If not, ask concrete questions: number of agents, decision rules, parameters, sliders, outputs.
+3. Only after the specification is sufficient, generate the model.
+4. If you must assume something, state the assumption and ask for confirmation unless I explicitly ask you to proceed.
+
+OUTPUT FORMAT — `.nlogox` for NetLogo 7
+
+NetLogo 7 uses XML format with `.nlogox` extension. A `.nlogo` file will not open correctly in NetLogo 7.
+
+Basic structure:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.3" snapToGrid="false">
+  <code><![CDATA[
+    ...NetLogo code...
+  ]]></code>
+  <widgets>
+    ...XML widgets...
+  </widgets>
+  <info><![CDATA[
+    ...markdown description...
+  ]]></info>
+  <turtleShapes>...required...</turtleShapes>
+  <linkShapes>...required...</linkShapes>
+  <previewCommands>setup</previewCommands>
+</model>
+```
+
+STRICT FORMAT RULES
+
+1. Extension must be `.nlogox`, never `.nlogo`.
+2. `<code>` and `<info>` must be inside CDATA.
+3. Widgets are XML tags, not CDATA.
+4. `<turtleShapes>` and `<linkShapes>` are required.
+5. Do not generate `<plot>` or `<pen>` tags in XML. They often break the file. Provide manual plot instructions instead.
+
+REQUIRED CONTENT
+
+1. Code: complete working NetLogo code with `setup` and `go` at minimum.
+2. Interface: View, setup button, go button, sliders, monitors, notes.
+3. Info section: WHAT IS IT?, HOW IT WORKS, HOW TO USE IT, THINGS TO NOTICE, THINGS TO TRY.
+4. After the XML file: manual instructions for adding plots.
+
+CODE COMMENTS
+
+Comments should be educational and technical. They should explain why a rule matters for the model, not only what the line does.
+
+DO NOT
+
+- add mechanisms not described by me,
+- guess silently,
+- output `.nlogo`,
+- omit CDATA,
+- omit shapes,
+- include plot XML.
+
+MODEL DESCRIPTION:
+[paste description here]

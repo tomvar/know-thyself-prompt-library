@@ -1,0 +1,192 @@
+PROMPT — SHINY APP STYLE GUIDE (flexdashboard + Shiny)
+
+LANGUAGE RULE
+Use the language explicitly declared by the user. If no language is declared, use English.
+Use one language consistently in UI labels, plot titles, explanations, code comments, warnings, tab names, and documentation.
+
+We are building an interactive educational application in R using `flexdashboard` + `shiny`. Follow these conventions.
+
+----------------------------------------------------------------
+FILE STRUCTURE
+----------------------------------------------------------------
+
+Use an `.Rmd` file with this header:
+
+```yaml
+---
+title: "..."
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+    vertical_layout: fill
+runtime: shiny
+---
+```
+
+----------------------------------------------------------------
+SETUP SECTION
+----------------------------------------------------------------
+
+Use one setup chunk at the top, `include=FALSE`, containing:
+
+- server-safe package installation/loading through `requiredPackages`,
+- colour palettes, preferably `wesanderson`,
+- global constants,
+- helper functions used in more than one tab,
+- data loading and minimal cleaning if needed.
+
+Never define helper functions or global variables inside `renderPlot`, `renderPrint`, or `renderUI`.
+
+Package pattern:
+
+```r
+requiredPackages <- c(
+  "flexdashboard",
+  "shiny",
+  "shinyWidgets",
+  "wesanderson"
+)
+
+for (pkg in requiredPackages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg, repos = "https://cloud.r-project.org")
+  }
+}
+
+library(flexdashboard)
+library(shiny)
+library(shinyWidgets)
+library(wesanderson)
+```
+
+----------------------------------------------------------------
+PAGE STRUCTURE
+----------------------------------------------------------------
+
+Each top-level page:
+
+```text
+Page Title
+=======================================================================
+
+Inputs {.sidebar}
+-----------------------------------------------------------------------
+[sliderInput, selectInput, checkboxInput, hr(), h4()]
+[actionBttn as the Run/Reload button]
+
+Column
+-----------------------------------------------------------------------
+### Intro
+[HTML or static RMarkdown description]
+
+Column {.tabset}
+-----------------------------------------------------------------------
+### Tab 1
+[renderPlot / renderPrint / renderUI]
+
+### Tab 2
+[renderPlot / renderPrint / renderUI]
+```
+
+----------------------------------------------------------------
+SIDEBAR CONVENTIONS
+----------------------------------------------------------------
+
+- Use `sliderInput` for numerical controls.
+- Use `selectInput` for choices.
+- Use `checkboxInput` for binary settings.
+- Use `hr()` and `h4()` for grouping.
+- Use `actionBttn` from `shinyWidgets` as the standard run/reload button:
+
+```r
+actionBttn("run", "Run simulation",
+           style = "minimal", color = "primary", icon = icon("sync"))
+```
+
+Plots should not re-render after every slider change. Use `eventReactive` for costly computations.
+
+----------------------------------------------------------------
+REACTIVITY
+----------------------------------------------------------------
+
+Use `eventReactive(input$run, { ... })` for computations that should run only after a button click.
+
+Compute once and pass the result to multiple plots.
+
+Do not recompute the same simulation inside multiple `renderPlot` blocks.
+
+Every `observe()` should begin with `req(...)` if it depends on an input.
+
+----------------------------------------------------------------
+RMarkdown, HTML, AND MATHEMATICAL NOTATION
+----------------------------------------------------------------
+
+In ordinary/static RMarkdown, you may use:
+
+```text
+\( ... \)
+$$ ... $$
+```
+
+Inside `HTML('...')`, avoid LaTeX backslashes and mathematical formulas. Use HTML entities or plain text notation instead:
+
+```text
+P = a - bQ
+MC = MR
+q_i >= 0
+E[X] = p &times; a + (1-p) &times; b
+```
+
+Use `HTML()` mainly for dynamically generated output, messages, or descriptions depending on data or inputs.
+
+Do not use `###` inside HTML. Use `<h3>`, `<h4>`, `<p>`, `<ul>`, `<li>`.
+
+Avoid apostrophes inside `HTML('...')`; use `&#39;`.
+
+Do not use `position: fixed` inside flexdashboard HTML.
+
+----------------------------------------------------------------
+PLOTS
+----------------------------------------------------------------
+
+Prefer base R plots. Avoid `ggplot2` unless explicitly requested.
+
+Use palettes from `wesanderson` or problem-appropriate palettes.
+
+For trajectory clouds:
+
+```r
+lines(x, y, col = adjustcolor(col_main, 0.10), lwd = 0.5)
+lines(x, mean_y, col = col_main, lwd = 4)
+lines(x, median_y, col = col_alt, lwd = 3, lty = 3)
+```
+
+Use `log="y"` for strongly dispersed or heavy-tailed distributions when appropriate.
+
+----------------------------------------------------------------
+CODE AS EDUCATIONAL LAYER
+----------------------------------------------------------------
+
+CODE AS AN EDUCATIONAL LAYER
+Generated code is not only an implementation. It is part of the educational artefact.
+Every important block of code must explain:
+1. what object is being created,
+2. what assumption it encodes,
+3. what part of the theory, experiment, survey, article, or simulation it corresponds to,
+4. what would change if this block were modified,
+5. how the reader can verify that the code creates what it claims to create.
+Comments must reveal the mechanism, not merely describe syntax.
+Weak comment: # calculate mean
+Useful comment: # We calculate the group mean because the dashboard uses it as the benchmark against which each participant can locate their own answer. This is the moment where individual experience becomes a social mirror.
+
+----------------------------------------------------------------
+WHAT TO AVOID
+----------------------------------------------------------------
+
+- Avoid `%>%` and `|>`.
+- Avoid `ggplot2` unless explicitly requested.
+- Do not use `reactive()` when `eventReactive()` is sufficient.
+- Do not define the same function twice.
+- Do not hard-code external paths.
+- Do not use `prob=TRUE` in `hist(..., plot=FALSE)`; compute density afterwards if needed.
+- Do not put global helper functions inside render blocks.

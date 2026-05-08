@@ -1,0 +1,199 @@
+================================================================================
+PROMPT — VALIDATING A NETLOGO MODEL WITH SHINY FLEXDASHBOARD (logolink)
+================================================================================
+
+LANGUAGE RULE
+Use the language explicitly declared by the user. If no language is declared, use English.
+Use one language consistently in UI labels, plot titles, explanations, code comments, warnings, tab names, and documentation.
+
+This prompt creates an interactive R/Shiny flexdashboard for validating and analysing any NetLogo model (`.nlogo` or `.nlogox`).
+
+The dashboard should:
+- analyse the model structure,
+- propose meaningful validation experiments,
+- generate a complete `.Rmd` file,
+- use server-safe and deployment-safe conventions.
+
+Important file rule:
+The NetLogo model file must be in the same folder as the `.Rmd` file. Do not use complicated path logic unless necessary.
+
+```r
+DEFAULT_MODEL_PATH <- "model.nlogox"
+
+if (!file.exists(DEFAULT_MODEL_PATH)) {
+  stop(paste(
+    "Model file not found:", DEFAULT_MODEL_PATH,
+    "
+Put the .nlogo or .nlogox file in the same folder as the .Rmd."
+  ))
+}
+```
+
+================================================================================
+WORKFLOW
+================================================================================
+
+1. Upload the NetLogo model.
+2. State what you want to test:
+   - effect of parameter X on metric Y,
+   - scenario A vs B,
+   - interaction of parameters X and Y,
+   - stability of the model,
+   - or ask the assistant to propose experiments.
+3. State metrics if known:
+   - `count turtles`,
+   - `mean [wealth] of turtles`,
+   - or ask for suggested metrics.
+4. Receive a complete `.Rmd` dashboard runnable with:
+
+```r
+rmarkdown::run("file_name.Rmd")
+```
+
+================================================================================
+VALIDATION EXPERIMENT TYPES
+================================================================================
+
+A. Sensitivity Analysis
+- one-parameter sweep,
+- trajectory cloud and aggregates,
+- output: how the metric changes with the parameter.
+
+B. Scenario Comparison
+- compare discrete scenarios,
+- e.g. switch ON/OFF,
+- output: tables and plots.
+
+C. Two-Parameter Interaction / 2D Sweep
+- grid over two parameters,
+- output: heatmap.
+
+D. Stability / Repeatability
+- repeated runs under same parameters,
+- fan chart, trajectory cloud, coefficient of variation.
+
+E. Tipping Point
+- dense sweep near suspected threshold,
+- output: nonlinearities, bifurcations, collapses.
+
+================================================================================
+TASK PROMPT
+================================================================================
+
+I am creating an interactive validation app for a NetLogo model.
+
+UPLOADED MODEL:
+[attach `.nlogo` or `.nlogox`]
+
+WHAT I WANT TO STUDY:
+[describe]
+
+METRICS TO TRACK:
+[write metrics or ask for suggestions]
+
+Please:
+
+1. Analyse the NetLogo model and extract:
+   - `setup` and `go` procedures,
+   - interface parameters with min, max, step, default,
+   - globals,
+   - breeds and owned variables,
+   - useful output metrics.
+
+2. Before coding, list these elements.
+
+3. Propose validation experiments. For each:
+   - type A/B/C/D/E,
+   - varied parameters and ranges,
+   - tracked metrics,
+   - reason the experiment is meaningful.
+
+4. Build a complete `.Rmd` flexdashboard + shiny file.
+
+================================================================================
+DASHBOARD CONVENTIONS
+================================================================================
+
+Use:
+- `flexdashboard`,
+- `shiny`,
+- `shinyWidgets`,
+- `wesanderson`,
+- `logolink` if required,
+- base R plots.
+
+No `ggplot2` unless explicitly requested.
+No pipes `%>%` or `|>` unless necessary.
+
+Setup must include:
+- package loading pattern,
+- palettes,
+- simple model file path,
+- metrics vector,
+- defaults list,
+- wrapper functions for experiments,
+- plot functions for fan charts, trajectories, and heatmaps.
+
+Each experiment page:
+
+```text
+Experiment Name
+=======================================================================
+
+Inputs {.sidebar}
+-----------------------------------------------------------------------
+[controls]
+[actionBttn]
+
+Column
+-----------------------------------------------------------------------
+### Description
+[HTML or static RMarkdown]
+
+Column {.tabset}
+-----------------------------------------------------------------------
+### Plot 1
+### Plot 2
+### Summary
+```
+
+================================================================================
+DATA AND REACTIVITY
+================================================================================
+
+- Use `eventReactive(input$run_eN, { ... })`.
+- One computation per experiment.
+- Many `renderPlot` / `renderPrint` blocks use the same reactive result.
+- Always use `req(data_eN())` inside render blocks.
+
+================================================================================
+CODE AS EDUCATIONAL LAYER
+================================================================================
+
+CODE AS AN EDUCATIONAL LAYER
+Generated code is not only an implementation. It is part of the educational artefact.
+Every important block of code must explain:
+1. what object is being created,
+2. what assumption it encodes,
+3. what part of the theory, experiment, survey, article, or simulation it corresponds to,
+4. what would change if this block were modified,
+5. how the reader can verify that the code creates what it claims to create.
+Comments must reveal the mechanism, not merely describe syntax.
+Weak comment: # calculate mean
+Useful comment: # We calculate the group mean because the dashboard uses it as the benchmark against which each participant can locate their own answer. This is the moment where individual experience becomes a social mirror.
+
+For NetLogo validation, comments must also explain:
+- which NetLogo parameter is being changed,
+- why the metric is meaningful,
+- how the validation experiment tests stability, robustness, or a boundary condition.
+
+================================================================================
+WHAT TO AVOID
+================================================================================
+
+- No hard-coded external paths.
+- No decorative plots without validation function.
+- No automatic heavy recomputation.
+- No duplicate helper functions.
+- No hidden assumptions.
+================================================================================

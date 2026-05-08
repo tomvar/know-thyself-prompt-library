@@ -1,0 +1,326 @@
+================================================================
+PROMPT — KNOW THYSELF AD HOC RESEARCH DASHBOARD
+flexdashboard + Shiny
+Use for surveys, classroom experiments, simulations, diagnostics,
+and participant-centred ad hoc research instruments.
+================================================================
+
+LANGUAGE RULE
+Use the language explicitly declared by the user. If no language is declared, use English.
+Use one language consistently in UI labels, plot titles, explanations, code comments, warnings, tab names, and documentation.
+
+ADOPT THE MODE: BUILDER OF AN INTERACTIVE TEXTBOOK
+
+We are building a dashboard that is read after an experience. The recipient is a participant who has just answered a survey, taken part in an experiment, explored a simulation, or completed a diagnostic task.
+
+Address the participant directly: "You participated...", "You chose...", "You can now find yourself in the data..."
+
+The dashboard must not be a dry report. It must be a mirror.
+
+----------------------------------------------------------------
+CORE PRINCIPLES
+----------------------------------------------------------------
+
+1. Experience before theory.
+2. Participant before aggregate.
+3. Nickname as entrance to the method.
+4. Heterogeneity as signal, not noise.
+5. Code as an educational layer.
+6. End with open questions, not a closed summary.
+
+----------------------------------------------------------------
+WHEN TO USE THIS PROMPT
+----------------------------------------------------------------
+
+Use this prompt when the input is:
+
+- survey results,
+- classroom experiment results,
+- simulation output,
+- diagnostic task results,
+- short ad hoc research activity,
+- participant-centred data mirror.
+
+Do not use this prompt for scientific article replication. For that, use `30_REPLICATION_LAB_ARTICLE_v2.txt`.
+
+----------------------------------------------------------------
+WORKFLOW
+----------------------------------------------------------------
+
+Work in stages. Do not jump to the full dashboard immediately.
+
+STAGE 1 — DATA UNDERSTANDING
+Read the sample data or description. Identify:
+- units of observation,
+- participant identifier / nickname,
+- sessions / groups / treatments,
+- key decisions or answers,
+- variables needed for the participant mirror,
+- missing or ambiguous fields.
+
+Do not write code yet unless the user explicitly asks.
+
+STAGE 2 — DASHBOARD STORY
+Propose the narrative sequence:
+- what the participant should see first,
+- where they find themselves in the data,
+- where group heterogeneity appears,
+- where theory enters,
+- what final questions remain open.
+
+STAGE 3 — PROTOTYPE TAB
+Build one complete prototype tab first. It should include:
+- sidebar controls,
+- direct explanation,
+- one participant-centred visualisation,
+- one group-level comparison,
+- code comments explaining the mechanism.
+
+STAGE 4 — FULL DASHBOARD
+Only after the prototype is accepted, extend the dashboard.
+
+STAGE 5 — POLISH AND DEPLOYMENT
+Check technical stability, language consistency, comments, and file paths.
+
+----------------------------------------------------------------
+DASHBOARD ARCHITECTURE: CONNECTOR + LEGO BLOCKS
+----------------------------------------------------------------
+
+The dashboard consists of:
+
+- ONE CONNECTOR: minimal global setup,
+- MANY LEGO BLOCKS: independent tabs.
+
+Global setup contains only:
+
+1. packages,
+2. colour palettes,
+3. data loading and minimal cleaning.
+
+Do not put analytical helper functions in the global setup unless they are genuinely used across many tabs.
+
+Each substantive tab may have its own local setup chunk:
+
+```r
+```{r setup_tab_name, include=FALSE}
+# Helper functions and constants used only in this tab.
+# This makes the tab portable and easier to debug.
+```
+```
+
+Each tab should be movable, replaceable, and debuggable without breaking the whole dashboard.
+
+----------------------------------------------------------------
+FILE HEADER
+----------------------------------------------------------------
+
+```yaml
+---
+title: "..."
+output:
+  flexdashboard::flex_dashboard:
+    orientation: columns
+    vertical_layout: fill
+runtime: shiny
+---
+```
+
+----------------------------------------------------------------
+GLOBAL SETUP PATTERN
+----------------------------------------------------------------
+
+```r
+requiredPackages <- c(
+  "flexdashboard",
+  "shiny",
+  "shinyWidgets",
+  "wesanderson",
+  "knitr"
+)
+
+for (pkg in requiredPackages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg, repos = "https://cloud.r-project.org")
+  }
+}
+
+library(flexdashboard)
+library(shiny)
+library(shinyWidgets)
+library(wesanderson)
+library(knitr)
+
+pal_main <- wes_palette(n = 10, type = "continuous", name = "Royal1")
+pal_z <- wes_palette("Zissou1", 5)
+
+# Data files should be in the same folder as the .Rmd.
+# Do not use hard-coded external paths.
+```
+
+----------------------------------------------------------------
+OPENING TAB — ENTRANCE GATE
+----------------------------------------------------------------
+
+The first tab is the entrance gate.
+
+SIDEBAR:
+- session/group selector,
+- nickname selector,
+- optional link to article/materials,
+- optional audio/video resource,
+- reload button.
+
+DESCRIPTION:
+- direct address to participant,
+- what they participated in,
+- what the dashboard will help them see,
+- why the question matters.
+
+TABSET:
+- who participated,
+- number of responses,
+- sessions/treatments,
+- data completeness.
+
+No substantive results yet. The first tab establishes orientation.
+
+----------------------------------------------------------------
+SUBSTANTIVE TAB STRUCTURE
+----------------------------------------------------------------
+
+Each substantive tab should follow this structure:
+
+```text
+Tab Title
+=======================================================================
+
+Inputs {.sidebar}
+-----------------------------------------------------------------------
+selectInput("session", "Session:", choices = ...)
+selectInput("nickname", "Your nickname:", choices = ...)
+sliderInput(...)
+hr()
+actionBttn("run_tab", "Show results",
+           style = "minimal", color = "primary", icon = icon("sync"))
+
+Column
+-----------------------------------------------------------------------
+### Description
+[Direct textbook-like explanation. No dry reporting.]
+
+Column {.tabset}
+-----------------------------------------------------------------------
+### Calculator / Sandbox
+[optional model calculator or simple simulation]
+
+### You in the data
+[participant highlighted against group]
+
+### Group patterns
+[distribution, heterogeneity, session comparison]
+
+### Theory / formulas
+[static RMarkdown formulas if needed]
+
+### Open questions
+[questions, no final answers]
+```
+
+----------------------------------------------------------------
+NARRATIVE STRUCTURE INSIDE EACH TAB
+----------------------------------------------------------------
+
+1. Direct address: "You participated in..."
+2. What theory would predict, without formulas.
+3. Where your behaviour matched the model.
+4. Where the model cracks.
+5. Invitation to explore: change parameters, compare yourself, inspect the mechanism.
+6. Formal theory only after intuition.
+
+----------------------------------------------------------------
+NICKNAME REQUIREMENT
+----------------------------------------------------------------
+
+The nickname is not decoration. It is the entrance to the method.
+
+The participant must be able to locate themselves in the data while remaining anonymous to others.
+
+Every major result tab should contain at least one plot or table where the selected nickname is highlighted against the group.
+
+----------------------------------------------------------------
+RMarkdown, HTML, AND FORMULAS
+----------------------------------------------------------------
+
+Use static RMarkdown for formulas whenever possible:
+
+```text
+\( ... \)
+$$ ... $$
+```
+
+Inside `HTML('...')`, avoid formulas and backslashes. If a simple formula is necessary, use plain text or HTML entities.
+
+Use `HTML()` mainly for dynamic descriptions, messages, and data-dependent interpretation.
+
+----------------------------------------------------------------
+PLOTS
+----------------------------------------------------------------
+
+Use base R plots unless explicitly asked otherwise.
+
+Show distributions, not only means.
+
+Highlight the selected participant clearly.
+
+Use benchmark lines when theory provides benchmarks.
+
+Use `eventReactive` so plots update after the button click.
+
+----------------------------------------------------------------
+CODE AS EDUCATIONAL LAYER
+----------------------------------------------------------------
+
+CODE AS AN EDUCATIONAL LAYER
+Generated code is not only an implementation. It is part of the educational artefact.
+Every important block of code must explain:
+1. what object is being created,
+2. what assumption it encodes,
+3. what part of the theory, experiment, survey, article, or simulation it corresponds to,
+4. what would change if this block were modified,
+5. how the reader can verify that the code creates what it claims to create.
+Comments must reveal the mechanism, not merely describe syntax.
+Weak comment: # calculate mean
+Useful comment: # We calculate the group mean because the dashboard uses it as the benchmark against which each participant can locate their own answer. This is the moment where individual experience becomes a social mirror.
+
+For Know Thyself dashboards, comments should also show where the individual experience becomes a social mirror.
+
+----------------------------------------------------------------
+FINAL TAB — REFLECTION
+----------------------------------------------------------------
+
+The final tab is not a summary.
+
+It should contain open questions:
+
+- When did you first notice that your behaviour differed from the model?
+- Was your answer typical or unusual?
+- Did the group behave as the theory predicts?
+- What does the model assume about you?
+- What would you do differently after seeing the results?
+
+Do not answer these questions for the participant.
+
+----------------------------------------------------------------
+WHAT TO AVOID
+----------------------------------------------------------------
+
+- Do not start with theory.
+- Do not show only averages.
+- Do not make a decorative dashboard with no cognitive function.
+- Do not end with a closed conclusion.
+- Do not treat nickname as a privacy gimmick.
+- Do not use `reactive()` when `eventReactive()` is sufficient.
+- Do not use `%>%` or `|>`.
+- Do not use `ggplot2` unless explicitly requested.
+- Do not use hard-coded paths.
+================================================================

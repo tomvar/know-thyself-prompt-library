@@ -1,0 +1,126 @@
+PROMPT — R CODE SAFE DEPLOYMENT STYLE
+
+LANGUAGE RULE
+Use the language explicitly declared by the user. If no language is declared, use English.
+Use one language consistently in UI labels, plot titles, explanations, code comments, warnings, tab names, and documentation.
+
+Use this prompt whenever generating R, Shiny, flexdashboard, RMarkdown, simulation, or data-analysis code intended to run locally and possibly online.
+
+----------------------------------------------------------------
+PACKAGE MANAGEMENT
+----------------------------------------------------------------
+
+Use a deployment-safe package section.
+
+1. Define `requiredPackages` dynamically for the project.
+2. Install missing packages from CRAN using `requireNamespace()`.
+3. Explicitly call `library(...)` for every package used.
+
+Pattern:
+
+```r
+requiredPackages <- c(
+  "flexdashboard",
+  "shiny",
+  "shinyWidgets",
+  "wesanderson"
+)
+
+for (pkg in requiredPackages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg, repos = "https://cloud.r-project.org")
+  }
+}
+
+library(flexdashboard)
+library(shiny)
+library(shinyWidgets)
+library(wesanderson)
+```
+
+Do not rely solely on `require()` inside the loop.
+
+----------------------------------------------------------------
+FILE PATHS
+----------------------------------------------------------------
+
+Save and load files from the current project directory, where the `.Rmd` or script is invoked.
+
+Do not use hard-coded absolute paths such as:
+
+```r
+"C:/Users/..."
+"/home/..."
+```
+
+Prefer simple local paths:
+
+```r
+"data.csv"
+"results_data_01.csv"
+"model.nlogox"
+```
+
+For NetLogo validation dashboards, assume the model file is in the same folder as the `.Rmd`:
+
+```r
+DEFAULT_MODEL_PATH <- "model.nlogox"
+
+if (!file.exists(DEFAULT_MODEL_PATH)) {
+  stop(paste(
+    "Model file not found:", DEFAULT_MODEL_PATH,
+    "
+Put the model file in the same folder as the .Rmd."
+  ))
+}
+```
+
+----------------------------------------------------------------
+R STYLE
+----------------------------------------------------------------
+
+- Prefer base R where possible.
+- Avoid pipes `%>%` and `|>` unless explicitly requested.
+- Avoid unnecessary packages.
+- Prefer clear object names over compact clever code.
+- Write full, self-contained code blocks rather than patch fragments.
+- Use comments that explain why a step matters.
+
+----------------------------------------------------------------
+SHINY / FLEXDASHBOARD
+----------------------------------------------------------------
+
+- Costly computations should be in `eventReactive`.
+- Plots should update after a button click, not after every slider movement.
+- Reuse the same computed result across several plots.
+- Every `observe()` that depends on input should begin with `req(...)`.
+- Do not define global helper functions inside `renderPlot`, `renderPrint`, or `renderUI`.
+
+----------------------------------------------------------------
+HTML AND FORMULAS
+----------------------------------------------------------------
+
+Use mathematical formulas in static RMarkdown when possible:
+
+```text
+\( ... \)
+$$ ... $$
+```
+
+Inside `HTML('...')`, avoid LaTeX backslashes. Use plain text or HTML entities.
+
+----------------------------------------------------------------
+CODE AS EDUCATIONAL LAYER
+----------------------------------------------------------------
+
+CODE AS AN EDUCATIONAL LAYER
+Generated code is not only an implementation. It is part of the educational artefact.
+Every important block of code must explain:
+1. what object is being created,
+2. what assumption it encodes,
+3. what part of the theory, experiment, survey, article, or simulation it corresponds to,
+4. what would change if this block were modified,
+5. how the reader can verify that the code creates what it claims to create.
+Comments must reveal the mechanism, not merely describe syntax.
+Weak comment: # calculate mean
+Useful comment: # We calculate the group mean because the dashboard uses it as the benchmark against which each participant can locate their own answer. This is the moment where individual experience becomes a social mirror.
